@@ -63,7 +63,10 @@ def ticket_create(request):
             ticket.created_by = request.user
             ticket.department = request.user.department
             ticket.save()
-            messages.success(request, f"Ticket {ticket.ticket_number} was submitted successfully.")
+            messages.success(
+                request,
+                f"Ticket {ticket.ticket_number} was sent to IT Support for review. You can track it in My tickets.",
+            )
             return redirect("tickets:detail", pk=ticket.pk)
     else:
         form = TicketCreateForm()
@@ -123,19 +126,26 @@ def ticket_manage(request, pk):
     ticket = _get_visible_ticket(request.user, pk)
     old_status = ticket.status
     if request.method == "POST":
-        form = TicketAdminUpdateForm(request.POST, request.FILES, instance=ticket)
+        form = TicketAdminUpdateForm(request.POST, ticket=ticket)
         if form.is_valid():
             with transaction.atomic():
-                updated = form.save()
-                note = form.cleaned_data.get("update_message", "")
-                if not note and old_status != updated.status:
-                    note = f"Ticket status changed to {updated.get_status_display()}."
-                _record_update(updated, request.user, note)
-            messages.success(request, f"Ticket {ticket.ticket_number} was updated.")
+                ticket.status = form.cleaned_data["status"]
+                report = form.cleaned_data["update_message"]
+                if ticket.status == SupportTicket.Status.RESOLVED:
+                    ticket.resolution_notes = report
+                ticket.save()
+                _record_update(ticket, request.user, report)
+            if ticket.status == SupportTicket.Status.RESOLVED and old_status != ticket.status:
+                messages.success(
+                    request,
+                    f"Ticket {ticket.ticket_number} is marked Solve / Done. Your report is now visible to the staff member in My tickets.",
+                )
+            else:
+                messages.success(request, f"Your report for {ticket.ticket_number} is now visible to the staff member.")
             return redirect("tickets:detail", pk=ticket.pk)
     else:
-        form = TicketAdminUpdateForm(instance=ticket)
-    return render(request, "tickets/manage.html", {"form": form, "ticket": ticket, "page_title": f"Manage {ticket.ticket_number}"})
+        form = TicketAdminUpdateForm(ticket=ticket)
+    return render(request, "tickets/manage.html", {"form": form, "ticket": ticket, "page_title": f"Manage {ticket.ticket_number}", "admin_mode": True})
 
 
 @login_required
