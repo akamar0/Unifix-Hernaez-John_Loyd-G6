@@ -1,7 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from accounts.models import User
 from .models import SupportTicket
 
 
@@ -49,48 +48,28 @@ class TicketCreateForm(forms.ModelForm):
         return attachment
 
 
-class TicketAdminUpdateForm(forms.ModelForm):
+class TicketAdminUpdateForm(forms.Form):
+    status = forms.ChoiceField(
+        choices=SupportTicket.Status.choices,
+        label="Ticket status",
+    )
     update_message = forms.CharField(
-        required=False,
+        required=True,
         min_length=3,
         max_length=1000,
-        label="Update for the reporter (optional)",
-        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add an assignment or progress note visible to the reporter."}),
+        label="Report to the staff member",
+        widget=forms.Textarea(attrs={"rows": 5, "placeholder": "Explain what you found or how you fixed the issue. This report will appear on the staff member's ticket."}),
     )
 
-    class Meta:
-        model = SupportTicket
-        fields = (
-            "category", "equipment_name", "subject", "description", "attachment",
-            "priority", "status", "assigned_to", "resolution_notes",
-        )
-        widgets = {
-            "description": forms.Textarea(attrs={"rows": 5}),
-            "resolution_notes": forms.Textarea(attrs={"rows": 4, "placeholder": "Enter the final resolution when marking the ticket resolved."}),
-        }
-
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, ticket, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["assigned_to"].queryset = User.objects.filter(
-            role=User.Role.IT_TECHNICIAN,
-            is_active=True,
-        ).order_by("first_name", "last_name", "username")
-        self.fields["assigned_to"].required = False
-        self.fields["assigned_to"].label = "Assign to technician"
+        self.initial.setdefault("status", ticket.status)
 
-    def clean_attachment(self):
-        attachment = self.cleaned_data.get("attachment")
-        if attachment and attachment.size > 5 * 1024 * 1024:
-            raise ValidationError("The image must be 5 MB or smaller.")
-        return attachment
-
-    def clean(self):
-        cleaned = super().clean()
-        if cleaned.get("status") == SupportTicket.Status.RESOLVED and not (cleaned.get("resolution_notes") or "").strip():
-            self.add_error("resolution_notes", "Resolution notes are required before marking a ticket as resolved.")
-        if cleaned.get("assigned_to") and cleaned.get("status") == SupportTicket.Status.PENDING:
-            cleaned["status"] = SupportTicket.Status.ACKNOWLEDGED
-        return cleaned
+    def clean_update_message(self):
+        message = self.cleaned_data["update_message"].strip()
+        if not message:
+            raise ValidationError("Write a report for the staff member before saving.")
+        return message
 
 
 class TicketTechnicianUpdateForm(forms.ModelForm):
@@ -105,7 +84,7 @@ class TicketTechnicianUpdateForm(forms.ModelForm):
         model = SupportTicket
         fields = ("status", "resolution_notes")
         widgets = {
-            "resolution_notes": forms.Textarea(attrs={"rows": 4, "placeholder": "Required when marking the ticket as resolved."}),
+            "resolution_notes": forms.Textarea(attrs={"rows": 4, "placeholder": "Required when marking the ticket Solve / Done."}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -113,7 +92,7 @@ class TicketTechnicianUpdateForm(forms.ModelForm):
         self.fields["status"].choices = [
             (SupportTicket.Status.ACKNOWLEDGED, "Acknowledged"),
             (SupportTicket.Status.IN_PROGRESS, "In Progress"),
-            (SupportTicket.Status.RESOLVED, "Resolved"),
+            (SupportTicket.Status.RESOLVED, "Solve / Done"),
         ]
 
     def clean(self):
@@ -125,5 +104,5 @@ class TicketTechnicianUpdateForm(forms.ModelForm):
         ):
             self.add_error("status", "A ticket in progress cannot move back to acknowledged.")
         if cleaned.get("status") == SupportTicket.Status.RESOLVED and not (cleaned.get("resolution_notes") or "").strip():
-            self.add_error("resolution_notes", "Add resolution notes before resolving this ticket.")
+            self.add_error("resolution_notes", "Add resolution notes before marking this ticket Solve / Done.")
         return cleaned

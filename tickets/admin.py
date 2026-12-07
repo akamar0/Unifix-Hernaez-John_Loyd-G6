@@ -12,13 +12,21 @@ class TicketUpdateInline(admin.TabularInline):
 @admin.register(SupportTicket)
 class SupportTicketAdmin(admin.ModelAdmin):
     list_display = (
-        "ticket_number", "subject", "created_by", "assigned_to",
+        "ticket_number", "subject", "created_by",
         "priority", "status", "created_at",
     )
     list_filter = ("status", "priority", "category", "created_at")
     search_fields = ("ticket_number", "subject", "equipment_name", "created_by__username", "created_by__email")
-    readonly_fields = ("ticket_number", "created_by", "department", "created_at", "updated_at", "resolved_at")
+    readonly_fields = (
+        "ticket_number", "created_by", "department", "category", "equipment_name",
+        "subject", "description", "attachment", "priority", "status",
+        "resolution_notes", "created_at", "updated_at", "resolved_at",
+    )
+    exclude = ("assigned_to",)
     inlines = (TicketUpdateInline,)
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(TicketUpdate)

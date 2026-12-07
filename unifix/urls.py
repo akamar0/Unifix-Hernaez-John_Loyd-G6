@@ -8,3 +8,6 @@ urlpatterns = [
     path("accounts/", include(("accounts.urls", "accounts"), namespace="accounts")),
     path("tickets/", include(("tickets.urls", "tickets"), namespace="tickets")),
 ]
+
+handler404 = "unifix.views.page_not_found"
+handler500 = "unifix.views.server_error"
