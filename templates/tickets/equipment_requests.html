@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if is_admin %}Borrow requests{% else %}My borrow requests{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div class="section-kicker">EQUIPMENT BORROWING</div>
+  <h1>{% if is_admin %}Borrow requests{% else %}My borrow requests{% endif %}</h1>
+  <p class="muted">{% if is_admin %}Review staff requests, send a decision, and record equipment returns.{% else %}Track your equipment requests, decisions, and returns.{% endif %}</p>
+</div>
+<div class="ticket-toolbar">
+  <form method="get" class="ticket-filter">
+    <div class="ticket-filter-field"><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="button button-secondary" type="submit">Apply filter</button>
+  </form>
+  {% if not is_admin %}<a class="button button-primary" href="{% url 'tickets:equipment_request_create' %}">Request equipment</a>{% endif %}
+</div>
+{% if equipment_requests %}
+  <div class="ticket-list">
+    {% for equipment_request in equipment_requests %}
+      <a class="ticket-row" href="{% url 'tickets:equipment_request_detail' equipment_request.pk %}">
+        <div class="ticket-row-header">
+          <div class="ticket-row-main"><span class="ticket-number">{{ equipment_request.request_number }}</span><h2 class="ticket-row-title">{{ equipment_request.display_item }}{% if equipment_request.quantity > 1 %} · Qty {{ equipment_request.quantity }}{% endif %}</h2></div>
+          <span class="status-badge status-{{ equipment_request.status|lower }}">{{ equipment_request.get_status_display }}</span>
+        </div>
+        <div class="ticket-row-details"><span>{{ equipment_request.purpose|truncatechars:140 }}</span></div>
+        <div class="ticket-row-footer"><span>Requested {{ equipment_request.created_at|date:"M j, Y" }}</span>{% if is_admin %}<span>Staff: {{ equipment_request.requester.display_name }}</span>{% endif %}<span class="ticket-row-open">View request <span aria-hidden="true">→</span></span></div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><div class="module-icon">↗</div><h2>No borrow requests found</h2><p class="muted">{% if selected_status %}No requests match this status filter.{% elif is_admin %}There are no staff requests to review yet.{% else %}You have not requested any equipment yet.{% endif %}</p>{% if not is_admin %}<a class="button button-primary" href="{% url 'tickets:equipment_request_create' %}">Request equipment</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

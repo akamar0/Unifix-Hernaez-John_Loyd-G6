@@ -79,7 +79,7 @@ def personnel_dashboard(request):
         cards=[
             {"icon": "▣", "title": "Technical Support", "description": "Submit a support ticket and follow its status and IT updates.", "url": reverse_lazy("tickets:create"), "action": "Submit a ticket"},
             {"icon": "◷", "title": "My Tickets", "description": "Review, edit, or delete your pending tickets and read updates from IT.", "url": reverse_lazy("tickets:list"), "action": "View my tickets"},
-            {"icon": "↗", "title": "Borrow Equipment", "description": "Request temporary use of available items such as HDMI cables, TV remotes, monitors, and projectors.", "status": "Next development phase"},
+            {"icon": "↗", "title": "Borrow Equipment", "description": "Request an HDMI cable, TV remote, WiFi router, or other equipment and track its approval and return.", "url": reverse_lazy("tickets:equipment_request_list"), "action": "View request history", "secondary_url": reverse_lazy("tickets:equipment_request_create"), "secondary_action": "Request equipment"},
         ],
     )
 
@@ -93,7 +93,7 @@ def it_admin_dashboard(request):
         role_label="IT Support Administrator",
         cards=[
             {"icon": "▤", "title": "Support Ticket Queue", "description": "Review staff reports, update their status, and mark fixed issues Solve / Done with a report for the staff member.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
-            {"icon": "⇄", "title": "Borrowing Requests", "description": "Review equipment availability and approve or reject borrowing requests.", "status": "Next development phase"},
+            {"icon": "⇄", "title": "Borrowing Requests", "description": "Review staff requests, explain rejections, and mark approved equipment as returned.", "url": reverse_lazy("tickets:equipment_request_list"), "action": "Review borrow requests"},
             {"icon": "▦", "title": "Equipment Records", "description": "Maintain equipment availability, condition, and maintenance history.", "status": "Next development phase"},
         ],
     )
@@ -121,9 +121,8 @@ def system_admin_dashboard(request):
         subtitle="Manage UniFix accounts, assigned roles, and system-level settings.",
         role_label="System Administrator",
         cards=[
-            {"icon": "♙", "title": "Account and Role Management", "description": "Create and maintain accounts and assign authorized UniFix roles.", "status": "Available in Django Admin"},
-            {"icon": "⚙", "title": "System Administration", "description": "Use the protected Django administration site for authorized system configuration.", "status": "Available in Django Admin"},
             {"icon": "▤", "title": "Support Ticket Oversight", "description": "Review the ticket queue and assist IT Support Administrators with ticket management.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
+            {"icon": "⇄", "title": "Borrowing Requests", "description": "Review equipment requests and record returns.", "url": reverse_lazy("tickets:equipment_request_list"), "action": "Review borrow requests"},
         ],
         )
 

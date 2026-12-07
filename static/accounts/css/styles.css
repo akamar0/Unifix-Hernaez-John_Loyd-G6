@@ -33,6 +33,16 @@
 .ticket-resolution-notice{display:flex;align-items:flex-start;gap:10px;margin:-7px 0 20px;padding:14px 16px;border:1px solid #c9ead8;border-radius:12px;background:#effaf3;color:#35654b;font-size:12px}
 .ticket-resolution-notice strong{flex:0 0 auto;color:#176b43}
 @media(max-width:560px){.ticket-resolution-notice{flex-direction:column;gap:3px}}
+.equipment-response{margin-top:20px;padding:14px 16px;border:1px solid #e0e8ff;border-radius:12px;background:#f2f6ff;color:#53617a;font-size:12px}
+.equipment-response strong{color:#2947a8}
+.equipment-response p{margin:7px 0 0}
+.status-approved{background:#e7f7ef;color:#176b43}
+.status-rejected{background:#fff0ef;color:#a52a21}
+.status-returned{background:#eef1f5;color:#566274}
+.equipment-request-detail .profile-card .form-field select{width:100%;padding:12px 13px;border:1px solid #dfe5ef;border-radius:9px;background:#fbfcfe;font:14px 'DM Sans',sans-serif;color:var(--ink)}
+.equipment-request-detail .profile-card form>.button{margin-top:4px}
+.module-secondary-action{margin-left:7px}
+@media(max-width:560px){.module-secondary-action{margin:8px 0 0}}
 .admin-ticket-report{margin-bottom:16px}
 .admin-ticket-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
 .admin-ticket-report-heading h2,.admin-response-card h2{margin:5px 0 12px;font:800 20px Manrope,sans-serif;color:var(--ink)}

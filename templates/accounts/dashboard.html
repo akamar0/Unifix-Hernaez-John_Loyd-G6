@@ -13,7 +13,7 @@
 <div class="section-title-row"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Available modules</h2></div><span class="muted small-text">Project phase 1 · Account Feature</span></div>
 <div class="dashboard-grid">
   {% for item in dashboard_cards %}
-    <article class="module-card"><div class="module-icon">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="button button-primary" href="{{ item.url }}">{{ item.action|default:"Open" }}</a>{% else %}<span class="module-status">{{ item.status }}</span>{% endif %}</article>
+    <article class="module-card"><div class="module-icon">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="button button-primary" href="{{ item.url }}">{{ item.action|default:"Open" }}</a>{% if item.secondary_url %}<a class="button button-secondary module-secondary-action" href="{{ item.secondary_url }}">{{ item.secondary_action }}</a>{% endif %}{% else %}<span class="module-status">{{ item.status }}</span>{% endif %}</article>
   {% endfor %}
 </div>
 <div class="info-banner"><strong>Support tickets</strong><span>New staff reports appear in the IT Support queue. When an administrator marks a ticket Solve / Done, the reporter can see the status and admin report in My tickets.</span></div>

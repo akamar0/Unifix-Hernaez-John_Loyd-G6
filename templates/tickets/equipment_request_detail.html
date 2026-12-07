@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ equipment_request.request_number }}{% endblock %}
+{% block content %}
+<div class="page-heading ticket-detail-heading">
+  <div><div class="section-kicker">EQUIPMENT BORROW REQUEST</div><h1>{{ equipment_request.display_item }}</h1><p class="muted">{{ equipment_request.request_number }} · Requested {{ equipment_request.created_at|date:"M j, Y, g:i A" }}</p></div>
+  <span class="status-badge status-{{ equipment_request.status|lower }}">{{ equipment_request.get_status_display }}</span>
+</div>
+<div class="ticket-detail-grid equipment-request-detail">
+  <section class="profile-card">
+    <h2>Request details</h2>
+    <div class="detail-list">
+      <div><span>Requested by</span><strong>{{ equipment_request.requester.display_name }}</strong></div>
+      <div><span>Department</span><strong>{{ equipment_request.department|default:"Not provided" }}</strong></div>
+      <div><span>Equipment</span><strong>{{ equipment_request.display_item }}</strong></div>
+      <div><span>Quantity</span><strong>{{ equipment_request.quantity }}</strong></div>
+      <div><span>Status</span><strong>{{ equipment_request.get_status_display }}</strong></div>
+      {% if equipment_request.reviewed_by %}<div><span>Reviewed by</span><strong>{{ equipment_request.reviewed_by.display_name }} · {{ equipment_request.reviewed_at|date:"M j, Y, g:i A" }}</strong></div>{% endif %}
+      {% if equipment_request.returned_by %}<div><span>Return recorded by</span><strong>{{ equipment_request.returned_by.display_name }} · {{ equipment_request.returned_at|date:"M j, Y, g:i A" }}</strong></div>{% endif %}
+    </div>
+    <h3>Purpose</h3><p class="ticket-description">{{ equipment_request.purpose|linebreaksbr }}</p>
+    {% if equipment_request.admin_response %}<div class="equipment-response"><strong>{% if equipment_request.status == "REJECTED" %}Reason for rejection{% else %}Message from IT Support{% endif %}</strong><p>{{ equipment_request.admin_response|linebreaksbr }}</p></div>{% endif %}
+    <p class="back-link"><a href="{% url 'tickets:equipment_request_list' %}">← Back to borrow requests</a></p>
+  </section>
+  {% if is_admin and equipment_request.status == "PENDING" %}
+    <aside class="profile-card">
+      <h2>Review request</h2><p class="muted">Approve the request or reject it with a reason the staff member can see.</p>
+      <form method="post" action="{% url 'tickets:equipment_request_decide' equipment_request.pk %}">
+        {% csrf_token %}
+        {% for field in decision_form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == "admin_response" %} <span class="muted">(required for rejection)</span>{% endif %}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+        <button class="button button-primary" type="submit">Save decision</button>
+      </form>
+    </aside>
+  {% elif is_admin and equipment_request.status == "APPROVED" %}
+    <aside class="profile-card">
+      <h2>Record return</h2><p class="muted">Confirm that the staff member returned the borrowed equipment.</p>
+      <form method="post" action="{% url 'tickets:equipment_request_mark_returned' equipment_request.pk %}">{% csrf_token %}<button class="button button-primary" type="submit">Mark as returned</button></form>
+    </aside>
+  {% endif %}
+</div>
+{% endblock %}
