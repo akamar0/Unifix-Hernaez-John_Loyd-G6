@@ -4,13 +4,17 @@ Database configuration is PostgreSQL-only. Configure the connection in .env.
 """
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-this-secret-key-before-deployment")
-DEBUG = os.getenv("DJANGO_DEBUG", "True").strip().lower() in {"1", "true", "yes", "on"}
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in the environment or .env file.")
+
+DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in {"1", "true", "yes", "on"}
 ALLOWED_HOSTS = [host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if host.strip()]
 
 INSTALLED_APPS = [
@@ -64,14 +68,20 @@ DATABASES = {
         "PASSWORD": os.getenv("DB_PASSWORD"),
         "HOST": os.getenv("DB_HOST"),
         "PORT": os.getenv("DB_PORT"),
-        "CONN_MAX_AGE": 60,
+            "CONN_MAX_AGE": 0,
         "OPTIONS": {
             "sslmode": os.getenv("DB_SSLMODE", "prefer"),
+        },
+        # Keep the test runner on a dedicated database rather than the
+        # development database or any pre-existing default test database.
+        "TEST": {
+            "NAME": os.getenv("DB_TEST_NAME", "test_unifix_pd3"),
         },
     }
 }
 
 AUTH_USER_MODEL = "accounts.User"
+TEST_RUNNER = "unifix.test_runner.PersistentPostgreSQLTestRunner"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
