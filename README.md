@@ -109,6 +109,20 @@ To create operational test accounts, register personnel accounts through the UI.
 - Passwords use Django's authentication hashing and configured password validators.
 - `requirements.txt` lists the Django, PostgreSQL driver, environment, and image dependencies.
 
+## Run the automated tests
+
+The test suite covers account registration and role checks, as well as ticket creation and validation, login requirements, reporter ownership, technician scoping, administrator resolution reports, CSRF enforcement, POST-only deletion, and custom error handlers.
+
+1. Configure PostgreSQL in `.env` using the same `DB_*` settings as the local setup above. The suite uses a separate database named `test_unifix_pd3` by default; set `DB_TEST_NAME` to choose another test database name.
+2. Activate the virtual environment and install `requirements.txt` if you have not already.
+3. Run the full Django suite:
+
+   ```powershell
+   python manage.py test
+   ```
+
+The tests use a dedicated PostgreSQL database and do not change the configured development database. The test runner retains the isolated test database because the configured PostgreSQL service keeps a session open after test teardown. Keep `.env` out of commits; it is ignored by `.gitignore`.
+
 ## Project scope
 
 The support-ticket feature is the Project Development 2 vertical slice. Equipment borrowing, equipment inventory, maintenance history, notifications, and analytics remain future features.
