@@ -1,19 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ dashboard_title }}{% endblock %}
 {% block content %}
-<section class="dashboard-header">
-  <div><div class="section-kicker">UNIFIX WORKSPACE</div><h1>{{ dashboard_title }}</h1><p class="muted">{{ dashboard_subtitle }}</p></div>
-  <div class="role-pill">{{ role_label }}</div>
+<section class="dashboard-header dashboard-page role-{{ request.user.role|lower }}">
+  <div class="dashboard-heading"><h1>{{ dashboard_title }}</h1><p class="muted">{{ dashboard_subtitle }}</p></div>
+  <div class="dashboard-account"><div class="role-pill">{{ role_label }}</div><a class="button button-secondary" href="{% url 'accounts:profile' %}">View profile</a></div>
 </section>
-<section class="welcome-panel">
-  <div class="welcome-icon">U</div>
-  <div><div class="eyebrow">SIGNED IN AS {{ role_label|upper }}</div><h2>Welcome, {{ request.user.display_name }}.</h2><p>Use your role workspace to submit, coordinate, or resolve university IT support tickets.</p></div>
-  <a class="button button-light" href="{% url 'accounts:profile' %}">View profile</a>
-</section>
-<div class="section-title-row"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Available modules</h2></div><span class="muted small-text">Project phase 1 · Account Feature</span></div>
+<div class="section-title-row"><h2>Available modules</h2></div>
 <div class="dashboard-grid">
   {% for item in dashboard_cards %}
-    <article class="module-card"><div class="module-icon">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="button button-primary" href="{{ item.url }}">{{ item.action|default:"Open" }}</a>{% if item.secondary_url %}<a class="button button-secondary module-secondary-action" href="{{ item.secondary_url }}">{{ item.secondary_action }}</a>{% endif %}{% else %}<span class="module-status">{{ item.status }}</span>{% endif %}</article>
+    <article class="module-card"><div class="module-icon" aria-hidden="true">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><div class="module-actions">{% if item.url %}<a class="button button-primary" href="{{ item.url }}">{{ item.action|default:"Open" }}</a>{% if item.secondary_url %}<a class="button button-secondary module-secondary-action" href="{{ item.secondary_url }}">{{ item.secondary_action }}</a>{% endif %}{% else %}<span class="module-status">{{ item.status }}</span>{% endif %}</div></article>
   {% endfor %}
 </div>
 <div class="info-banner"><strong>Support tickets</strong><span>New staff reports appear in the IT Support queue. When an administrator marks a ticket Solve / Done, the reporter can see the status and admin report in My tickets.</span></div>
