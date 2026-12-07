@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Something went wrong{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div class="section-kicker">SERVER ERROR</div>
+  <h1>We couldn't complete that request.</h1>
+  <p class="muted">Please try again. If the problem continues, contact your UniFix administrator.</p>
+  <a class="button button-primary" href="{% url 'home' %}">Return to UniFix</a>
+</section>
+{% endblock %}

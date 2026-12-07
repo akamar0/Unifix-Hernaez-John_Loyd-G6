@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+  <div class="section-kicker">404 - PAGE NOT FOUND</div>
+  <h1>We couldn't find that page.</h1>
+  <p class="muted">Check the address or return to the UniFix home page.</p>
+  <a class="button button-primary" href="{% url 'home' %}">Return to UniFix</a>
+</section>
+{% endblock %}
