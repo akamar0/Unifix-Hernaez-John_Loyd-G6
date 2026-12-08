@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.utils import timezone
 import mimetypes
 
 from django.http import FileResponse, Http404
@@ -9,8 +10,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
-from .forms import TicketAdminUpdateForm, TicketCreateForm, TicketTechnicianUpdateForm
-from .models import SupportTicket, TicketUpdate
+from .forms import (
+    EquipmentRequestDecisionForm,
+    EquipmentRequestForm,
+    TicketAdminUpdateForm,
+    TicketCreateForm,
+    TicketTechnicianUpdateForm,
+)
+from .models import EquipmentRequest, SupportTicket, TicketUpdate
 
 
 ADMIN_ROLES = {User.Role.IT_ADMIN, User.Role.SYSTEM_ADMIN}
@@ -180,3 +187,102 @@ def ticket_attachment(request, pk):
     filename = ticket.attachment.name.rsplit("/", 1)[-1]
     content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
     return FileResponse(ticket.attachment.open("rb"), as_attachment=False, filename=filename, content_type=content_type)
+
+
+def _visible_equipment_requests(user):
+    if user.role == User.Role.UNIVERSITY_PERSONNEL:
+        return EquipmentRequest.objects.filter(requester=user)
+    if user.role in ADMIN_ROLES or user.is_superuser:
+        return EquipmentRequest.objects.all()
+    raise PermissionDenied("Your role cannot access equipment borrowing requests.")
+
+
+@login_required
+def equipment_request_list(request):
+    is_admin = request.user.role in ADMIN_ROLES or request.user.is_superuser
+    requests = _visible_equipment_requests(request.user).select_related("requester", "reviewed_by", "returned_by")
+    status = request.GET.get("status", "")
+    valid_statuses = {value for value, _label in EquipmentRequest.Status.choices}
+    if status in valid_statuses:
+        requests = requests.filter(status=status)
+    return render(request, "tickets/equipment_requests.html", {
+        "equipment_requests": requests,
+        "statuses": EquipmentRequest.Status.choices,
+        "selected_status": status,
+        "is_admin": is_admin,
+    })
+
+
+@login_required
+def equipment_request_create(request):
+    if request.user.role != User.Role.UNIVERSITY_PERSONNEL:
+        raise PermissionDenied("Only University Personnel can request equipment to borrow.")
+    if request.method == "POST":
+        form = EquipmentRequestForm(request.POST)
+        if form.is_valid():
+            equipment_request = form.save(commit=False)
+            equipment_request.requester = request.user
+            equipment_request.department = request.user.department
+            equipment_request.save()
+            messages.success(request, f"Borrow request {equipment_request.request_number} was sent to IT Support for review.")
+            return redirect("tickets:equipment_request_detail", pk=equipment_request.pk)
+    else:
+        form = EquipmentRequestForm()
+    return render(request, "tickets/equipment_request_form.html", {"form": form})
+
+
+@login_required
+def equipment_request_detail(request, pk):
+    equipment_request = get_object_or_404(
+        _visible_equipment_requests(request.user).select_related("requester", "reviewed_by", "returned_by"),
+        pk=pk,
+    )
+    is_admin = request.user.role in ADMIN_ROLES or request.user.is_superuser
+    return render(request, "tickets/equipment_request_detail.html", {
+        "equipment_request": equipment_request,
+        "is_admin": is_admin,
+        "decision_form": EquipmentRequestDecisionForm(),
+    })
+
+
+@login_required
+@require_POST
+def equipment_request_decide(request, pk):
+    if request.user.role not in ADMIN_ROLES and not request.user.is_superuser:
+        raise PermissionDenied("Only IT Support Administrators can review equipment requests.")
+    form = EquipmentRequestDecisionForm(request.POST)
+    if form.is_valid():
+        with transaction.atomic():
+            equipment_request = get_object_or_404(EquipmentRequest.objects.select_for_update(), pk=pk)
+            if equipment_request.status != EquipmentRequest.Status.PENDING:
+                raise PermissionDenied("Only pending equipment requests can be reviewed.")
+            equipment_request.status = form.cleaned_data["decision"]
+            equipment_request.admin_response = form.cleaned_data["admin_response"]
+            equipment_request.reviewed_by = request.user
+            equipment_request.reviewed_at = timezone.now()
+            equipment_request.save()
+        messages.success(request, f"Borrow request {equipment_request.request_number} was {equipment_request.get_status_display().lower()}.")
+    else:
+        error_text = "; ".join(
+            " ".join(error_list) for error_list in form.errors.values()
+        )
+        messages.error(request, f"The review was not saved: {error_text}")
+        equipment_request = get_object_or_404(EquipmentRequest, pk=pk)
+    return redirect("tickets:equipment_request_detail", pk=equipment_request.pk)
+
+
+@login_required
+@require_POST
+def equipment_request_mark_returned(request, pk):
+    if request.user.role not in ADMIN_ROLES and not request.user.is_superuser:
+        raise PermissionDenied("Only IT Support Administrators can mark equipment as returned.")
+    with transaction.atomic():
+        equipment_request = get_object_or_404(EquipmentRequest.objects.select_for_update(), pk=pk)
+        if equipment_request.status != EquipmentRequest.Status.APPROVED:
+            raise PermissionDenied("Only approved equipment requests can be marked returned.")
+        equipment_request.status = EquipmentRequest.Status.RETURNED
+        equipment_request.returned_by = request.user
+        equipment_request.returned_at = timezone.now()
+        equipment_request.save()
+    messages.success(request, f"Borrow request {equipment_request.request_number} was marked returned.")
+    return redirect("tickets:equipment_request_detail", pk=equipment_request.pk)

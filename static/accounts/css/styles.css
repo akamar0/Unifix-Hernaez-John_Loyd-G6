@@ -33,9 +33,87 @@
 .ticket-resolution-notice{display:flex;align-items:flex-start;gap:10px;margin:-7px 0 20px;padding:14px 16px;border:1px solid #c9ead8;border-radius:12px;background:#effaf3;color:#35654b;font-size:12px}
 .ticket-resolution-notice strong{flex:0 0 auto;color:#176b43}
 @media(max-width:560px){.ticket-resolution-notice{flex-direction:column;gap:3px}}
+.equipment-response{margin-top:20px;padding:14px 16px;border:1px solid #e0e8ff;border-radius:12px;background:#f2f6ff;color:#53617a;font-size:12px}
+.equipment-response strong{color:#2947a8}
+.equipment-response p{margin:7px 0 0}
+.status-approved{background:#e7f7ef;color:#176b43}
+.status-rejected{background:#fff0ef;color:#a52a21}
+.status-returned{background:#eef1f5;color:#566274}
+.equipment-request-detail .profile-card .form-field select{width:100%;padding:12px 13px;border:1px solid #dfe5ef;border-radius:9px;background:#fbfcfe;font:14px 'DM Sans',sans-serif;color:var(--ink)}
+.equipment-request-detail .profile-card form>.button{margin-top:4px}
+.module-secondary-action{margin-left:7px}
+@media(max-width:560px){.module-secondary-action{margin:8px 0 0}}
 .admin-ticket-report{margin-bottom:16px}
 .admin-ticket-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
 .admin-ticket-report-heading h2,.admin-response-card h2{margin:5px 0 12px;font:800 20px Manrope,sans-serif;color:var(--ink)}
 .admin-ticket-report h3{margin:20px 0 6px;font:700 14px Manrope,sans-serif}
 .admin-response-card>.muted{margin:0 0 22px;font-size:12px}
 @media(max-width:560px){.admin-ticket-report-heading{flex-direction:column;gap:4px}}
+
+/* UniFix CIT-U helpdesk visual system */
+:root{--ink:#111827;--muted:#4b5563;--line:#e5e7eb;--blue:#7a0019;--blue-dark:#5c0013;--pale:#fdf2f4;--white:#fff;--shadow:none}
+body{background:#f9fafb;color:#111827}
+.topbar{height:auto;min-height:66px;padding:10px max(4vw,24px);background:#fff;border-bottom:1px solid #e5e7eb;gap:20px}
+.brand{gap:10px;color:#111827;font-size:19px;letter-spacing:-.35px}
+.brand-mark{width:36px;height:36px;border-radius:6px;background:#7a0019;box-shadow:none}
+.brand small{margin-top:0;color:#6b7280;font-size:11px;letter-spacing:0;font-weight:500;text-transform:none}
+.main-nav{gap:20px;align-self:stretch}
+.main-nav a{display:inline-flex;align-items:center;border-bottom:2px solid transparent;color:#4b5563;font-size:13px;font-weight:600}
+.main-nav a:hover,.main-nav a:focus-visible,.main-nav a:active{border-bottom-color:#7a0019;color:#7a0019}
+.main-nav .nav-cta{color:#7a0019}
+.user-chip{color:#374151}
+.page-shell{max-width:1320px;min-height:calc(100vh - 126px);padding:28px 28px 52px}
+.footer{border-color:#e5e7eb;background:#fff;color:#6b7280}
+.button{min-height:38px;padding:9px 13px;border-radius:6px;box-shadow:none;font-size:13px;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.button-primary{background:#7a0019;color:#fff;box-shadow:none}
+.button-primary:hover{background:#5c0013;transform:none}
+.button-secondary,.button-ghost{border:1px solid #d1d5db;background:#fff;color:#374151}
+.button-secondary:hover,.button-ghost:hover{border-color:#9ca3af;background:#f9fafb;color:#111827}
+.button-light{border:1px solid #e5e7eb;background:#fff;color:#7a0019}
+.button-danger{border:1px solid #fecaca}
+.form-card,.profile-card,.module-card,.empty-state,.ticket-toolbar,.ticket-row,.info-banner{border:1px solid #e5e7eb;border-radius:6px;box-shadow:none}
+.form-card,.profile-card,.module-card,.empty-state{background:#fff}
+.form-card,.profile-card{padding:24px}
+.form-field input,.form-field select,.form-field textarea,.ticket-filter select{border-color:#d1d5db;border-radius:6px;background:#fff;color:#111827}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus,.ticket-filter select:focus{border-color:#7a0019;outline:2px solid #7a001922;box-shadow:none}
+.form-foot a,.back-link a{color:#7a0019}
+.role-pill{border:1px solid #f1d5dc;border-radius:6px;background:#fdf2f4;color:#7a0019;padding:6px 10px;font-size:12px}
+.role-personnel .role-pill{border-color:#f0dfb6;background:#fef9ec;color:#925e00}
+.role-personnel .role-pill{font-size:0}
+.role-personnel .role-pill::after{content:"Staff";font-size:12px}
+.role-it_admin .role-pill,.role-technician .role-pill{border-color:#f0dfb6;background:#fef9ec;color:#925e00}
+.avatar{background:#7a0019;box-shadow:none}
+.dashboard-header{align-items:center;gap:18px;margin:0 0 20px;padding:0 0 17px;border-bottom:1px solid #e5e7eb}
+.dashboard-heading{min-width:0}
+.dashboard-heading h1{margin:0 0 4px;font:700 27px/1.25 Manrope,sans-serif;letter-spacing:-.55px;color:#111827}
+.dashboard-heading p{margin:0;color:#4b5563;font-size:14px}
+.dashboard-account{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.dashboard-account .button{white-space:nowrap}
+.section-title-row{margin:20px 0 12px}
+.section-title-row h2{margin:0;font:700 19px/1.3 Manrope,sans-serif;letter-spacing:-.2px;color:#111827}
+.dashboard-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.module-card{display:flex;min-height:0;flex-direction:column;padding:17px}
+.module-icon{width:34px;height:34px;border:1px solid #f1d5dc;border-radius:6px;background:#fdf2f4;color:#7a0019;font-size:17px}
+.module-card h3{margin:12px 0 5px;color:#111827;font:700 15px/1.4 Manrope,sans-serif}
+.module-card p{flex:1;margin:0 0 14px;color:#4b5563;font-size:13px;line-height:1.5}
+.module-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:auto}
+.module-actions .button{margin:0}
+.module-secondary-action{margin:0}
+.module-status{border:1px solid #e5e7eb;border-radius:4px;background:#f9fafb;color:#4b5563;padding:5px 8px;font-size:11px;font-weight:600}
+.info-banner{margin-top:14px;padding:12px 14px;background:#fff;color:#4b5563;font-size:12px}
+.info-banner strong{color:#7a0019}
+.status-badge{border-radius:4px;font-weight:700}
+.status-pending{background:#fef9ec;color:#925e00}
+.status-approved,.status-resolved{background:#ecfdf3;color:#166534}
+.status-rejected{background:#fdf2f4;color:#7a0019}
+.status-returned,.status-closed{background:#f3f4f6;color:#4b5563}
+.status-acknowledged,.status-in_progress{background:#fef9ec;color:#925e00}
+.ticket-row{background:#fff}
+.ticket-row:hover{border-color:#d99b26;box-shadow:none;transform:none}
+.ticket-row:focus-visible{outline:2px solid #7a0019;outline-offset:2px}
+.ticket-number,.ticket-row-open{color:#7a0019}
+.ticket-resolution-notice{border-radius:6px;box-shadow:none}
+.equipment-response{border-color:#e5e7eb;border-radius:6px;background:#f9fafb;color:#4b5563}
+.equipment-response strong{color:#7a0019}
+@media(max-width:700px){.topbar{padding:12px 18px}.main-nav{gap:12px}.page-shell{padding:24px 17px 40px}.dashboard-header{align-items:flex-start;flex-direction:column}.dashboard-account{width:100%;justify-content:space-between}.dashboard-heading h1{font-size:24px}}
+@media(max-width:560px){.brand small{font-size:10px}.main-nav{flex-wrap:wrap}.dashboard-account{align-items:flex-start;flex-direction:column}.form-card,.profile-card{padding:20px}}

@@ -16,6 +16,8 @@ UniFix is a university IT support portal for Cebu Institute of Technology – Un
 
 The project also includes registration, login/logout, role-based dashboards, and self-service profile viewing and editing. Public registration creates a University Personnel account. Authorized staff assign elevated roles through Django Admin.
 
+University Personnel can request equipment to borrow, track the decision, and review return status. IT Support Administrators and System Administrators can approve or reject requests, provide a rejection reason, and record returned items.
+
 ## Requirements
 
 - Python 3.10 or later
@@ -86,6 +88,19 @@ The project also includes registration, login/logout, role-based dashboards, and
 6. The reporter sees the resolved status, fix details, and update history in **My tickets**.
 
 To create operational test accounts, register personnel accounts through the UI. A System Administrator can assign **IT Support Administrator** and **IT Technician** roles in Django Admin. Do not use public registration to assign privileged roles.
+
+## Production deployment
+
+The production target is Render with the project's Supabase PostgreSQL database. The public repository is [UniFix-Hernaez-John_Loyd-G6](https://github.com/akamar0/Unifix-Hernaez-John_Loyd-G6). Add the live Render URL here after deployment.
+
+Configure the Render web service with:
+
+- Build command: `pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`
+- Start command: `gunicorn unifix.wsgi:application --bind 0.0.0.0:$PORT`
+- Environment variables: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, and the Supabase `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, and `DB_SSLMODE=require` values.
+- For durable ticket attachments, create a private Supabase Storage bucket and set `SUPABASE_STORAGE_ENDPOINT`, `SUPABASE_STORAGE_REGION`, `SUPABASE_STORAGE_BUCKET`, `SUPABASE_STORAGE_ACCESS_KEY_ID`, and `SUPABASE_STORAGE_SECRET_ACCESS_KEY` in Render. Keep the S3 secret key in Render's environment settings only.
+
+Before final submission, replace this note with the deployment URL and add one test-only username and password for each role: University Personnel, IT Support Administrator, IT Technician, and System Administrator. Use test credentials only.
 
 ## Routes
 

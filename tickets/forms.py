@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import SupportTicket
+from .models import EquipmentRequest, SupportTicket
 
 
 class TicketCreateForm(forms.ModelForm):
@@ -105,4 +105,54 @@ class TicketTechnicianUpdateForm(forms.ModelForm):
             self.add_error("status", "A ticket in progress cannot move back to acknowledged.")
         if cleaned.get("status") == SupportTicket.Status.RESOLVED and not (cleaned.get("resolution_notes") or "").strip():
             self.add_error("resolution_notes", "Add resolution notes before marking this ticket Solve / Done.")
+        return cleaned
+
+
+class EquipmentRequestForm(forms.ModelForm):
+    class Meta:
+        model = EquipmentRequest
+        fields = ("item", "other_item", "quantity", "purpose")
+        labels = {
+            "item": "Equipment",
+            "other_item": "Other equipment",
+            "quantity": "Quantity",
+            "purpose": "How will you use it?",
+        }
+        widgets = {
+            "item": forms.Select(attrs={"class": "form-control"}),
+            "other_item": forms.TextInput(attrs={"placeholder": "Name the equipment you need"}),
+            "quantity": forms.NumberInput(attrs={"min": 1, "max": 20}),
+            "purpose": forms.Textarea(attrs={"rows": 5, "placeholder": "Tell us why you need this equipment and when you need it."}),
+        }
+
+    def clean_other_item(self):
+        value = (self.cleaned_data.get("other_item") or "").strip()
+        if self.cleaned_data.get("item") == EquipmentRequest.Item.OTHER and not value:
+            raise ValidationError("Name the equipment you want to borrow.")
+        return value
+
+    def clean_purpose(self):
+        value = self.cleaned_data["purpose"].strip()
+        if len(value) < 10:
+            raise ValidationError("Please provide at least 10 characters of detail.")
+        return value
+
+
+class EquipmentRequestDecisionForm(forms.Form):
+    decision = forms.ChoiceField(choices=(
+        (EquipmentRequest.Status.APPROVED, "Approve request"),
+        (EquipmentRequest.Status.REJECTED, "Reject request"),
+    ), label="Decision")
+    admin_response = forms.CharField(
+        required=False,
+        max_length=1000,
+        label="Message to staff member",
+        widget=forms.Textarea(attrs={"rows": 4, "placeholder": "A reason is required when rejecting a request."}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("decision") == EquipmentRequest.Status.REJECTED and not (cleaned.get("admin_response") or "").strip():
+            self.add_error("admin_response", "Give the staff member a reason for the rejection.")
+        cleaned["admin_response"] = (cleaned.get("admin_response") or "").strip()
         return cleaned

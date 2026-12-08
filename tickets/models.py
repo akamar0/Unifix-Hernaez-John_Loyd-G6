@@ -1,7 +1,7 @@
 import uuid
 
 from django.conf import settings
-from django.core.validators import MinLengthValidator, MaxLengthValidator
+from django.core.validators import MinLengthValidator, MaxLengthValidator, MinValueValidator, MaxValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -105,3 +105,73 @@ class TicketUpdate(models.Model):
 
     def __str__(self):
         return f"Update for {self.ticket.ticket_number} by {self.author}"
+
+
+class EquipmentRequest(models.Model):
+    """A staff request to borrow university equipment."""
+
+    class Item(models.TextChoices):
+        HDMI_CABLE = "HDMI_CABLE", "HDMI cable"
+        TV_REMOTE = "TV_REMOTE", "TV remote"
+        WIFI_ROUTER = "WIFI_ROUTER", "WiFi router"
+        MONITOR = "MONITOR", "Monitor"
+        PROJECTOR = "PROJECTOR", "Projector"
+        OTHER = "OTHER", "Other"
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending review"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        RETURNED = "RETURNED", "Returned"
+
+    request_number = models.CharField(max_length=24, unique=True, editable=False)
+    requester = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="equipment_requests",
+    )
+    department = models.CharField(max_length=120, blank=True)
+    item = models.CharField(max_length=20, choices=Item.choices)
+    other_item = models.CharField(max_length=120, blank=True)
+    quantity = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(20)])
+    purpose = models.TextField(validators=[MinLengthValidator(10)])
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    admin_response = models.TextField(blank=True)
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_equipment_requests",
+        null=True,
+        blank=True,
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    returned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="returned_equipment_requests",
+        null=True,
+        blank=True,
+    )
+    returned_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=("status", "created_at"), name="equip_status_created_idx"),
+            models.Index(fields=("requester", "created_at"), name="equip_requester_created_idx"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.request_number:
+            date_part = timezone.localdate().strftime("%Y%m%d")
+            self.request_number = f"EQ-{date_part}-{uuid.uuid4().hex[:8].upper()}"
+        super().save(*args, **kwargs)
+
+    @property
+    def display_item(self):
+        return self.other_item if self.item == self.Item.OTHER else self.get_item_display()
+
+    def __str__(self):
+        return f"{self.request_number} – {self.display_item}"
