@@ -77,7 +77,18 @@ University Personnel can request equipment to borrow, track the decision, and re
    ```
 
    Open `http://127.0.0.1:8000/`. Registration is at `/accounts/register/`; Django Admin is at `/admin/`.
+   
+8. Deployment link
 
+   https://unifix-citu-portal.onrender.com/accounts/login/
+
+9. Account Users
+    user: admin
+   password: local101
+
+   user: staff_demo
+   password: local101
+    
 ## Ticket workflow
 
 1. Register and sign in as University Personnel.
